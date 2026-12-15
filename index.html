@@ -232,7 +232,7 @@ svg{display:block}
 .cb.new::after{content:"";width:6px;height:6px;background:var(--amb);margin-left:2px}
 .pre .lab{display:none}
 .dtag{display:inline-block;background:var(--amb);color:#14110a;font-weight:700;padding:1px 8px;margin-right:8px;letter-spacing:.02em}
-</style></head><body class="pre">
+.kp{position:fixed;z-index:6;transform:translate(-50%,-50%);pointer-events:none;font:700 18px/1 'Barlow Condensed',system-ui,sans-serif;color:#ffe9a8;text-shadow:0 1px 3px #000,0 0 8px rgba(255,170,40,.6);animation:kpf .95s ease-out forwards}.kp.big{font-size:28px;color:#fff3c4}@keyframes kpf{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}</style></head><body class="pre">
 <div id="load">Cargando Sevilla…</div>
 <div id="hud">
  <div id="threat" class="ch">
@@ -618,14 +618,14 @@ addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.a
 // armas (tabla de datos: una fila por arma)
 const CAT=[['inf','Infantería'],['art','Artillería'],['def','Defensa'],['veh','Vehículos'],['air','Aire'],['est','Estratégico'],['con','Contención']];
 const WP=[
-{id:'sn',k:'inf',n:'Francotirador',l:1,c:15,cd:1,t:'blast',r:30,a:.8,d:'Un disparo certero en un punto.'},
+{id:'sn',k:'inf',n:'Francotirador',l:1,c:15,cd:1,t:'blast',r:50,a:.95,d:'Un disparo certero en un punto.'},
 {id:'es',k:'inf',n:'Escuadra',l:1,c:25,cd:1,t:'turret',r:70,dps:.7,max:12,d:'Soldados que mantienen la posición.'},
 {id:'pa',k:'inf',n:'Paracaidistas',l:2,c:60,cd:10,t:'drop',r:90,dps:1,max:6,d:'Un avión los lanza donde marques.'},
-{id:'mo',k:'art',n:'Mortero',l:1,c:35,cd:3,t:'blast',r:80,a:.6,kill:1,d:'Impacto en área. También alcanza a civiles.'},
+{id:'mo',k:'art',n:'Mortero',l:1,c:35,cd:3,t:'blast',r:100,a:.9,kill:1,d:'Impacto en área. También alcanza a civiles.'},
 {id:'ar',k:'art',n:'Artillería pesada',l:2,c:75,cd:7,t:'blast',r:150,a:.85,kill:1,d:'Gran radio. También alcanza a civiles.'},
 {id:'lc',k:'art',n:'Lanzacohetes',l:3,c:90,cd:8,t:'barrage',r:170,nr:7,br:55,a:.7,kill:1,d:'Siete cohetes repartidos por la zona.'},
 {id:'mm',k:'art',n:'Cohetes múltiples',l:4,c:180,cd:14,t:'barrage',r:260,nr:12,br:60,a:.7,kill:1,d:'Lluvia de doce cohetes en zona amplia.'},
-{id:'dm',k:'inf',n:'Cargas de demolición',l:1,c:30,cd:2,t:'blast',r:60,a:.9,d:'Explosión pequeña y barata. No daña a civiles.'},
+{id:'dm',k:'inf',n:'Cargas de demolición',l:1,c:30,cd:2,t:'blast',r:80,a:1,d:'Explosión pequeña y barata. No daña a civiles.'},
 {id:'mg',k:'def',n:'Ametralladora pesada',l:2,c:55,cd:.5,t:'turret',r:140,dps:1.8,max:8,d:'Mucho más daño que la torreta, desde pronto.'},
 {id:'lf',k:'def',n:'Lanzallamas',l:3,c:60,cd:.5,t:'turret',r:80,dps:3,max:6,d:'Alcance corto pero muy destructivo.'},
 {id:'tu',k:'def',n:'Torreta',l:1,c:40,cd:.5,t:'turret',r:110,dps:1,max:12,d:'Defensa fija automática.'},
@@ -683,7 +683,7 @@ const resF=()=>1+0.03*(rnd-1);
 const PERM=[60,90,120,180,240,300,360,450,525,600],permOK=w=>(w.k==='air'&&!w.nuke&&w.t!=='drop')||w.t==='turret'||w.t==='drop',isDef=w=>w.t==='turret'||w.t==='drop',DLIFE=t=>180+60*t;
 const fmtT=s=>s<60?s+' s':(s%60?Math.floor(s/60)+' min '+s%60+' s':s/60+' min');
 function eff(w){const u=UP[w.id]||{a:0,f:0,c:0,t:0},o=Object.assign({},w),ra=1+.1*u.a,rf=1+.04*u.f;
- if(o.r)o.r*=ra*((w.dps||w.dur)?1:rf);if(o.len)o.len*=ra;if(o.w)o.w*=ra;if(o.br)o.br*=ra;
+ if(o.r)o.r*=ra*((w.dps||w.dur)?1:rf);if(o.len)o.len*=ra;if(o.w)o.w*=ra;if(o.br)o.br*=ra;if(o.r&&o.r<700)o.r*=1.5;if(o.len)o.len*=1.35;if(o.w)o.w*=1.35;if(o.br)o.br*=1.5;
  if(o.dps)o.dps*=1+.15*u.f;if(o.a)o.a=Math.min(1,o.a+.02*u.f);o.cd=w.cd*(1-.06*u.c);if(isDef(w))o.life=DLIFE(u.t||0);else if(u.t&&permOK(w)){o.dur=PERM[u.t-1];o.loit=PERM[u.t-1]}return o}
 const UL=[['a','Alcance'],['f','Fuerza'],['c','Recarga'],['t','Permanencia']];
 function updUp(){$('ubn').textContent=sp>0?sp:'';$('upb').classList.toggle('hot',sp>0);$('pts').textContent=sp===1?'1 punto':sp+' puntos';
@@ -721,11 +721,13 @@ function comboFire(n,th){const gap=gclk-cLast;cStreak=gap<8?cStreak+1:1;cLast=gc
  e.querySelector('span').textContent='+'+bonus+(cStreak>1?' · combo x'+cStreak:'');e.classList.remove('cbgo');void e.offsetWidth;e.classList.add('cbgo');
  floatTxt(lastBX,lastBZ,'+'+bonus,'t'+tier);sCombo(cStreak+tier*2);
  if(tier>=1)shake(.25+.2*tier);if(tier>=2)flT=clk}
-function blast(x,z,r,amt,kill,flat){if(boss){const d=Math.hypot(boss.x-x,boss.z-z);if(d<r+20)bossHit(boss.max*(flat?.3:Math.min(1,amt/resF()*(1-.3*Math.min(1,d/r))))*.2)}lastBX=x;lastBZ=z;if(r>=100)shake(r/550);if(r>=450){flT=clk;slowUntil=clk+.7}const rf=flat?1:resF();eachCell(x-r,x+r,z-r,z+r,q=>{const d=Math.hypot(sx[q]-x,sz[q]-z);if(d<r)frac(q,flat?1:amt*(1-0.3*d/r)/rf)});
+function blast(x,z,r,amt,kill,flat){const k0=kills;if(!flat)amt=Math.min(1.5,amt*1.3);if(boss){const d=Math.hypot(boss.x-x,boss.z-z);if(d<r+20)bossHit(boss.max*(flat?.3:Math.min(1,amt/resF()*(1-.3*Math.min(1,d/r))))*.2)}lastBX=x;lastBZ=z;if(r>=100)shake(r/550);if(r>=450){flT=clk;slowUntil=clk+.7}const rf=flat?1:resF();eachCell(x-r,x+r,z-r,z+r,q=>{const d=Math.hypot(sx[q]-x,sz[q]-z);if(d<r)frac(q,flat?1:amt*(1-0.3*d/r)/rf)});popK(x,z,(kills-k0)*ZPC);
  if(kill)for(const c of civs)if(c.alive&&!c.imm&&Math.hypot(c.x-x,c.z-z)<r)c.alive=false}
-function rect(x,z,len,w,amt,kill,ang,flat){if(boss){const dx=boss.x-x,dz=boss.z-z,ca0=Math.cos(ang||0),sa0=Math.sin(ang||0),u=dx*ca0+dz*sa0,v=-dx*sa0+dz*ca0;if(Math.abs(u)<len/2&&Math.abs(v)<w/2)bossHit(boss.max*(flat?.3:Math.min(1,amt/resF()))*.2)}lastBX=x;lastBZ=z;shake(.18);ang=ang||0;const ca=Math.cos(ang),sa=Math.sin(ang),R=Math.hypot(len,w)/2,rf=flat?1:resF(),inR=(px,pz)=>{const dx=px-x,dz=pz-z,u=dx*ca+dz*sa,v=-dx*sa+dz*ca;return Math.abs(u)<len/2&&Math.abs(v)<w/2};
- eachCell(x-R,x+R,z-R,z+R,q=>{if(inR(sx[q],sz[q]))frac(q,amt/rf)});
+function rect(x,z,len,w,amt,kill,ang,flat){const k0=kills;if(!flat)amt=Math.min(1.5,amt*1.3);if(boss){const dx=boss.x-x,dz=boss.z-z,ca0=Math.cos(ang||0),sa0=Math.sin(ang||0),u=dx*ca0+dz*sa0,v=-dx*sa0+dz*ca0;if(Math.abs(u)<len/2&&Math.abs(v)<w/2)bossHit(boss.max*(flat?.3:Math.min(1,amt/resF()))*.2)}lastBX=x;lastBZ=z;shake(.18);ang=ang||0;const ca=Math.cos(ang),sa=Math.sin(ang),R=Math.hypot(len,w)/2,rf=flat?1:resF(),inR=(px,pz)=>{const dx=px-x,dz=pz-z,u=dx*ca+dz*sa,v=-dx*sa+dz*ca;return Math.abs(u)<len/2&&Math.abs(v)<w/2};
+ eachCell(x-R,x+R,z-R,z+R,q=>{if(inR(sx[q],sz[q]))frac(q,amt/rf)});popK(x,z,(kills-k0)*ZPC);
  if(kill)for(const c of civs)if(c.alive&&!c.imm&&inR(c.x,c.z))c.alive=false}
+
+function popK(x,z,n){n=Math.round(n);if(n<6||typeof camera==='undefined')return;try{const v=new THREE.Vector3(x,0,z).project(camera);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const e=document.createElement('div');e.className='kp'+(n>=200?' big':'');e.textContent='+'+(n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':n);e.style.left=((v.x+1)/2*innerWidth)+'px';e.style.top=((1-v.y)/2*innerHeight)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),950)}catch(err){}}
 function lure(x,z,r){let s=0;eachCell(x-r,x+r,z-r,z+r,q=>{if(Math.hypot(sx[q]-x,sz[q]-z)<r){s+=den[q];den[q]=0}});
  const tg=[];eachCell(x-30,x+30,z-30,z+30,q=>tg.push(q));if(!tg.length)return;const each=Math.min(1,s/tg.length);for(const q of tg)den[q]=each}
 function tap(px,py){if(!started||over||!sel)return;
@@ -814,7 +816,7 @@ function audioTick(dt){atk+=dt;if(atk<.35)return;atk=0;if(!AC||AC.state!=='runni
  let n=0;for(const u of troops){if(!u.active||n>=5)continue;if(den[u.q]>.1&&Math.random()<.5){v3.set(u.x,3,u.z).project(camera);if(v3.z<1&&Math.abs(v3.x)<1.2){sPop(lim(v3.x,-1,1),.05*lim(1500/dist,.25,1));n++}}}}
 $('snd').onclick=()=>{muted=!muted;if(MG)MG.gain.value=muted?0:.5;$('snd').classList.toggle('off',muted);if(!AC)initAudio()};
 // música de fondo (3 temas en bucle, volumen bajo, se puede quitar)
-const MUS={on:true,vol:.45,i:0,a:null,g:null,src:null,base:0,ok:true,go:false,z:0},MB=['./','/sevillazonacero/'];
+const MUS={on:true,vol:.28,i:0,a:null,g:null,src:null,base:0,ok:true,go:false,z:0},MB=['./','/sevillazonacero/'];
 try{MUS.on=localStorage.getItem('szc_mus')!=='0'}catch(e){}window.__mus=MUS;
 $('mus').classList.toggle('off',!MUS.on);
 function musLoad(){const a=MUS.a;a.src=MB[MUS.base]+'bso'+(MUS.i+1)+'.mp3';a.load()}
@@ -947,25 +949,25 @@ function drain(x,z,r,amt){if(boss){const d=Math.hypot(boss.x-x,boss.z-z);if(d<r)
 const ZPC=6,CAPD=600;let zFree=0,hintT=0,won=false,endless=false;let forceEnd=false,spawnW=[],rK0=0,spawnArea=[],rnd=0,rState='idle',rTarget=0,rSpawned=0,rClock=0,rDur=30,rBrk=0,rFight=0,spawnPts=[],zTot=0,goalT=0;
 const par=new Int32Array(S).fill(-1),gd=new Int32Array(S),queue=new Int32Array(S);
 const HP={mg:130,lf:90,es:80,tu:120,ca:70,tg:150,cn:200,fo:60,ta:400,ap:260,pa:80};
-const TCAP=210000,TA=[[1,200],[2,250],[3,300],[4,1200],[8,9000],[10,16000],[15,45000],[20,90000]];
-function Tn(r){const m=r<5?1:r>=10?1.4:1.1+.06*(r-5);return Math.round(Tn0(r)*m)}
-function Tn0(r){if(r>=20)return Math.min(TCAP,Math.round(90000*Math.pow(1.07,r-20)));for(let i=1;i<TA.length;i++)if(r<=TA[i][0]){const a=TA[i-1],b=TA[i],u=(r-a[0])/(b[0]-a[0]);return Math.round(a[1]*Math.pow(b[1]/a[1],u))}return 200}
+const TCAP=210000,TA=[[1,110],[2,170],[3,250],[4,380],[6,850],[8,1900],[10,4200],[15,13000],[20,36000]];
+function Tn(r){const m=r<5?1:r>=10?1.25:1+.05*(r-5);return Math.round(Tn0(r)*m)}
+function Tn0(r){if(r>=20)return Math.min(TCAP,Math.round(36000*Math.pow(1.07,r-20)));for(let i=1;i<TA.length;i++)if(r<=TA[i][0]){const a=TA[i-1],b=TA[i],u=(r-a[0])/(b[0]-a[0]);return Math.round(a[1]*Math.pow(b[1]/a[1],u))}return 200}
 const cc=proj(37.3860,-5.9926),cq=nearest(cc[0],cc[1]),cm=proj(37.388,-5.99);
 function goals(){gd.fill(-1);par.fill(-1);let h=0,tl=0,any=false;const add=q=>{if(gd[q]<0&&!blk[q]){gd[q]=0;queue[tl++]=q}};
  for(const u of troops)if(u.active){add(u.q);any=true}for(const c of civs)if(c.alive){add(c.q);any=true}if(!any)add(cq);
  while(h<tl){const i=queue[h++],o=i*8;for(let j=0;j<8;j++){const q=nb[o+j];if(q<0)break;if(gd[q]<0&&!blk[q]){gd[q]=gd[i]+1;par[q]=i;queue[tl++]=q}}}}
 let outerBag=[];
-function pickSpawns(r){const pts=[];if(r===1){let k=0;for(const p of places)if(p[3]&&k<2){k++;const c=proj(p[1],p[2]);pts.push(nearest(c[0],c[1]))}return pts.filter(q=>!blk[q])}
- const okb=k=>Math.hypot(BP[k][0]-CMC[0],BP[k][1]-CMC[1])<RAD-250;const n=Math.min(9,2+Math.floor(r/2.5)),used=new Set(BAR.map((b,k)=>k).filter(k=>!okb(k))),at=k=>nearest(BP[k][0]+(Math.random()-.5)*500,BP[k][1]+(Math.random()-.5)*500);
+function pickSpawns(r){const pts=[];
+ const okb=k=>Math.hypot(BP[k][0]-CMC[0],BP[k][1]-CMC[1])<(r<=2?1500:r<=5?2300:RAD-250);const n=r===1?1:Math.min(9,2+Math.floor(r/2.5)),used=new Set(BAR.map((b,k)=>k).filter(k=>!okb(k))),at=k=>nearest(BP[k][0]+(Math.random()-.5)*500,BP[k][1]+(Math.random()-.5)*500);
  const far=BAR.map((b,k)=>k).filter(k=>okb(k)&&Math.hypot(BP[k][0]-cm[0],BP[k][1]-cm[1])>3200);
- const nOut=Math.min(far.length,r>=2?1+Math.floor(r/5):0);
+ const nOut=Math.min(far.length,r>=6?Math.floor(r/5):0);
  for(let i=0;i<n-nOut;i++){let tw=0;BAR.forEach((b,k)=>{if(!used.has(k))tw+=BWT[k]});let x=Math.random()*tw,pk=0;for(let k=0;k<BAR.length;k++){if(used.has(k))continue;x-=BWT[k];if(x<=0){pk=k;break}}used.add(pk);pts.push(at(pk))}
  for(let i=0;i<nOut;i++){if(!outerBag.length)outerBag=far.slice().sort(()=>Math.random()-.5);const k=outerBag.pop();used.add(k);pts.push(at(k))}
  return pts.filter(q=>!blk[q])}
 let banT=-99,flT=-99;function banner(m,sub){const e=$('banner');e.querySelector('b').textContent=m;e.querySelector('span').textContent=sub||'';banT=clk}
 let paceB=0;
 function outbreaks(){const n=1+Math.floor(rnd/2.5),add=rTarget*.1/ZPC/n;let k=0;for(let t=0;t<80&&k<n;t++){const c=civs[(Math.random()*civs.length)|0];if(!c||!c.alive)continue;if(k%2===1&&RAD>4000&&Math.hypot(c.x-cm[0],c.z-cm[1])<3000)continue;const q=nearest(c.x,c.z);if(blk[q]||qc[q])continue;eachCell(sx[q]-40,sx[q]+40,sz[q]-40,sz[q]+40,x=>{if(!blk[x]&&!qc[x])den[x]=Math.min(CAPD,den[x]+add/6)});ring(sx[q],sz[q],140,0xff3030,1.8);k++}if(k){zDirty=true;chip('Nuevos focos de infección',k+' en la ciudad','#ff6a6a')}}
-function startRound(){rnd++;{const nr=radFor(rnd);if(nr>RAD)expandTo(nr)}for(const k in uses)uses[k]*=0.65;rK0=kills;rTarget=Math.round(Tn(rnd)*(1+paceB));RMAX=Math.max(5000,Math.round(3000+rTarget*.12));rSpawned=0;rClock=0;rFight=0;rDur=Math.min(30,12+Math.round(rnd*.7));spawnPts=pickSpawns(rnd);spawnArea=spawnPts.map(q=>{const A=[];eachCell(sx[q]-70,sx[q]+70,sz[q]-70,sz[q]+70,c=>{if(!blk[c]&&Math.hypot(sx[c]-sx[q],sz[c]-sz[q])<70)A.push(c)});return A.length?A:[q]});rState='spawn';if(rnd>=3)later2(outbreaks,4000);if(rnd===6)later2(()=>chip('Corredores','Puntos naranjas: se mueven el doble de rápido','#ffa020'),1800);if(rnd===9)later2(()=>chip('Tanques','Puntos morados: aguantan mucho más daño','#b04dff'),1800);if(rnd>=10&&rnd%5===0)spawnBoss();{const sw=spawnPts.map((q,i)=>i<3?5:1),ts=sw.reduce((a,b)=>a+b,0)||1;spawnW=sw.map(v=>v/ts)}
+function startRound(){rnd++;{const nr=radFor(rnd);if(nr>RAD)expandTo(nr)}for(const k in uses)uses[k]*=0.65;rK0=kills;rTarget=Math.round(Tn(rnd)*(1+paceB));RMAX=Math.max(5000,Math.round(3000+rTarget*.12));rSpawned=0;rClock=0;rFight=0;rDur=Math.min(30,12+Math.round(rnd*.7));spawnPts=pickSpawns(rnd);spawnArea=spawnPts.map(q=>{const A=[];eachCell(sx[q]-70,sx[q]+70,sz[q]-70,sz[q]+70,c=>{if(!blk[c]&&Math.hypot(sx[c]-sx[q],sz[c]-sz[q])<70)A.push(c)});return A.length?A:[q]});rState='spawn';if(rnd>=6)later2(outbreaks,4000);if(rnd===6)later2(()=>chip('Corredores','Puntos naranjas: se mueven el doble de rápido','#ffa020'),1800);if(rnd===9)later2(()=>chip('Tanques','Puntos morados: aguantan mucho más daño','#b04dff'),1800);if(rnd>=10&&rnd%5===0)spawnBoss();{const sw=spawnPts.map((q,i)=>i<3?5:1),ts=sw.reduce((a,b)=>a+b,0)||1;spawnW=sw.map(v=>v/ts)}
  for(const q of spawnPts)ring(sx[q],sz[q],150,0xff3030,2.2);
  banner('Ronda '+rnd,spawnPts.length+(spawnPts.length===1?' frente':' frentes'));sRound();goals();goalT=1.2}
 function step(dt){t+=dt;res=Math.min(RMAX,res+8*dt*(1+0.08*(rnd-1)));{const cr=1+0.05*(rnd-1);for(const k in cdl)cdl[k]=Math.max(0,cdl[k]-dt*cr)}
@@ -996,8 +998,8 @@ function step(dt){t+=dt;res=Math.min(RMAX,res+8*dt*(1+0.08*(rnd-1)));{const cr=1
   u.hp-=z*ZPC*0.3*(1+0.12*rnd)*dt;
   if(u.hp<=0){troops.splice(i,1);for(let k=veh.length-1;k>=0;k--)if(veh[k].tr===u){killSnd(veh[k]);scene.remove(veh[k].g);veh.splice(k,1)}ring(u.x,u.z,70,0xff3030,1.2);drawTroops();toast('Defensa destruida',1);sCrunch()}}
  for(let i=troops.length-1;i>=0;i--){const u=troops[i];if(!u.active)continue;u.life-=dt;if(u.life<=0){troops.splice(i,1);for(let k=veh.length-1;k>=0;k--)if(veh[k].tr===u){killSnd(veh[k]);scene.remove(veh[k].g);veh.splice(k,1)}ring(u.x,u.z,u.r,0x7b6dff,.8);drawTroops()}}
- for(const u of troops)if(u.active)drain(u.x,u.z,u.r,u.dps*.8*dt*(1+0.03*(rnd-1)));
- for(let i=sweeps.length-1;i>=0;i--){const s=sweeps[i];drain(s.x,s.z,s.r,s.dps*0.9*dt);s.left-=dt;s.fx-=dt;if(s.fx<=0){ring(s.x,s.z,s.r,0x7b6dff,1);s.fx=1.2}if(s.left<=0)sweeps.splice(i,1)}
+ for(const u of troops)if(u.active)drain(u.x,u.z,u.r,u.dps*1.4*dt*(1+0.03*(rnd-1)));
+ for(let i=sweeps.length-1;i>=0;i--){const s=sweeps[i];drain(s.x,s.z,s.r,s.dps*1.4*dt);s.left-=dt;s.fx-=dt;if(s.fx<=0){ring(s.x,s.z,s.r,0x7b6dff,1);s.fx=1.2}if(s.left<=0)sweeps.splice(i,1)}
  bossStep(dt);
  for(let i=evacing.length-1;i>=0;i--){const c=evacing[i];if(!c.alive){evacing.splice(i,1);continue}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz),st=40*dt;if(d<=st){c.x=c.tx;c.z=c.tz;c.q=nearest(c.x,c.z);c.imm=false;c.mv=false;evacing.splice(i,1)}else{c.x+=dx/d*st;c.z+=dz/d*st}}
  if(evacing.length)drawCivs();
