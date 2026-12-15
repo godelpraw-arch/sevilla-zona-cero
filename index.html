@@ -814,7 +814,7 @@ function audioTick(dt){atk+=dt;if(atk<.35)return;atk=0;if(!AC||AC.state!=='runni
  let n=0;for(const u of troops){if(!u.active||n>=5)continue;if(den[u.q]>.1&&Math.random()<.5){v3.set(u.x,3,u.z).project(camera);if(v3.z<1&&Math.abs(v3.x)<1.2){sPop(lim(v3.x,-1,1),.05*lim(1500/dist,.25,1));n++}}}}
 $('snd').onclick=()=>{muted=!muted;if(MG)MG.gain.value=muted?0:.5;$('snd').classList.toggle('off',muted);if(!AC)initAudio()};
 // música de fondo (3 temas en bucle, volumen bajo, se puede quitar)
-const MUS={on:true,vol:.26,i:0,a:null,g:null,src:null,base:0,ok:true,go:false,z:0},MB=['./','/sevillazonacero/'];
+const MUS={on:true,vol:.45,i:0,a:null,g:null,src:null,base:0,ok:true,go:false,z:0},MB=['./','/sevillazonacero/'];
 try{MUS.on=localStorage.getItem('szc_mus')!=='0'}catch(e){}window.__mus=MUS;
 $('mus').classList.toggle('off',!MUS.on);
 function musLoad(){const a=MUS.a;a.src=MB[MUS.base]+'bso'+(MUS.i+1)+'.mp3';a.load()}
