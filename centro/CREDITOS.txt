@@ -1,0 +1,6 @@
+Sevilla Zombi: Noche en el Centro — créditos
+Mapa: © colaboradores de OpenStreetMap (ODbL)
+Personajes y animaciones: Mixamo (mixamo.com), vía los ejemplos de three.js
+Avatar masculino: Ready Player Me, vía los ejemplos de three.js
+Motor 3D: three.js (MIT)
+Música: Franky Ruia
