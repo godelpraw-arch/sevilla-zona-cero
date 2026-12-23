@@ -1422,7 +1422,7 @@ document.addEventListener('keydown',e=>{if(e.code==='KeyR'&&sel&&sel.t==='strip'
 // mejoras
 let kills=0,xp=0,sp=0;const UP={},UMAX=10;
 const TH=L=>Math.round(60*Math.pow(Math.max(0,L-1),1.5));
-let RMAX=5000;const KRf=()=>PK.res*.27*Math.pow(300/Math.max(300,rTarget),.45);const dmgMul=()=>Math.max(1,Math.pow(rTarget/300,.45)),hpMul=()=>Math.max(1,Math.pow(rTarget/300,.8));let zDirty=false;
+let RMAX=5000;const KRf=()=>PK.res*.23*Math.pow(300/Math.max(300,rTarget),.45);const dmgMul=()=>Math.max(1,Math.pow(rTarget/300,.45)),hpMul=()=>Math.max(1,Math.pow(rTarget/300,.8));let zDirty=false;
 // lit: celdas iluminadas por un foco (reciben más daño)
 const lit=new Float32Array(S);
 function dn(q,a){zDirty=true;a*=(1+lit[q])*dmgMul()/(1+0.06*(rnd-1));const o=den[q],r=R[q],t=Math.max(0,Math.min(T[q],o-r)),nb0=Math.max(0,o-t),ab=Math.min(nb0,a),rem=a-ab,tk=Math.min(t,rem*TRES);if(nb0>0)R[q]=r*(nb0-ab)/nb0;T[q]=t-tk;const n=Math.max(0,o-ab-tk),k=o-n;den[q]=n;kills+=k;res=Math.min(RMAX,res+k*ZPC*KRf())}
@@ -2374,16 +2374,16 @@ function dibujar(v,dt,s,lift){
 // dificultad por ronda, todo en un sitio: velocidad (celdas/s), letalidad con los civiles y aguante frente a defensas fijas
 const DIF={
  vel:r=>.5*Math.min(4.4,1+.08*(r-1)+(r>5?.14*(r-5):0)),
- let:(r,tf)=>r<=5?1:Math.min(17,1+3.6*(r-5))*(1+Math.min(5,Math.max(0,tf-12)*.1)), // tf: segundos de combate; dejar viva a la horda sale caro
- agu:r=>r<=5?1:1+.16*(r-5),
+ let:(r,tf)=>{if(r<=5)return 1;const h=lim((r-7)/3,0,1);const m=1+1.7*lim((r-8)/4,0,1)*(1-.72*lim((r-17)/3,0,1));return Math.min(27,1+.7*(r-5)+.3*(r-5)*(r-5))*m*(1+Math.min(5,Math.max(0,tf-(22-10*h))*(.05+.07*h)))}, // tf: segundos de combate; dejar viva a la horda sale caro
+ agu:r=>r<=5?1:1+.16*(r-5)+.20*Math.max(0,Math.min(r,18)-9),
  jefe:r=>Math.min(.5,.28+.022*(r-10))};
 function drain(x,z,r,amt){amt/=DIF.agu(rnd);if(boss){const d=Math.hypot(boss.x-x,boss.z-z);if(d<r+30)bossHit(amt*(1-d/((r+30)*1.1))*dmgMul()/(1+0.06*(rnd-1))*.3)}
  const r2=r*r;eachCell(x-r,x+r,z-r,z+r,q=>{if(den[q]<=0)return;const d2=(sx[q]-x)**2+(sz[q]-z)**2;if(d2<r2)dn(q,amt*(1-Math.sqrt(d2)/(r*1.1)))})}
 const ZPC=6,CAPD=600;let zFree=0,hintT=0,forceEnd=false,spawnW=[],rK0=0,spawnArea=[],rnd=0,rState='idle',rTarget=0,rSpawned=0,rClock=0,rDur=30,rBrk=0,rFight=0,spawnPts=[],zTot=0,goalT=0,banT=-99,flT=-99,paceB=0,rType=null;
 const HP={mg:130,lf:90,es:80,tu:120,ca:70,tg:150,cn:200,fo:60,ta:400,ap:260,pa:80};
-const TCAP=210000,TA=[[1,110],[2,170],[3,250],[4,380],[6,850],[8,1900],[10,4200],[15,13000],[20,36000]];
+const TCAP=210000,TA=[[1,110],[2,170],[3,250],[4,380],[6,850],[8,1900],[10,5200],[15,23000],[20,62000]];
 function Tn(r){const m=r<5?1:r>=10?1.25:1+.05*(r-5);return Math.round(Tn0(r)*m)}
-function Tn0(r){if(r>=20)return Math.min(TCAP,Math.round(36000*Math.pow(1.07,r-20)));for(let i=1;i<TA.length;i++)if(r<=TA[i][0]){const a=TA[i-1],b=TA[i],u=(r-a[0])/(b[0]-a[0]);return Math.round(a[1]*Math.pow(b[1]/a[1],u))}return 200}
+function Tn0(r){if(r>=20)return Math.min(TCAP,Math.round(62000*Math.pow(1.08,r-20)));for(let i=1;i<TA.length;i++)if(r<=TA[i][0]){const a=TA[i-1],b=TA[i],u=(r-a[0])/(b[0]-a[0]);return Math.round(a[1]*Math.pow(b[1]/a[1],u))}return 200}
 const cc=proj(37.3860,-5.9926),cq=nearest(cc[0],cc[1]),cm=proj(37.388,-5.99);
 // campo de flujo: BFS desde civiles y tropas. Se calcula a trozos en un segundo búfer y se cambia al terminar (sin tirones)
 let par=new Int32Array(S).fill(-1),gd=new Int32Array(S).fill(-1),parB=new Int32Array(S),gdB=new Int32Array(S),gH=0,gL=0,gOn=false;const queue=new Int32Array(S);
@@ -2422,7 +2422,7 @@ const PLB=[[37.3855,-6.0010],[37.3824,-5.9963],[37.3905,-6.0005],[37.3985,-5.998
 // t: multiplicador de zombis · e: ritmo de aparición (0 constante, 1 creciente, 2 tres golpes, 3 de golpe) · r/k: corredores y tanques · x/v/g: hinchados, tóxicos, gritones · p: patrón
 const RT={
  uno:{n:'Primer contacto',p:'b'},dos:{n:'Se corre la voz',p:'b'},triana:{n:'Triana no duerme',p:'tri'},carga:{n:'Carga inestable',p:'b',x:3,t:.95},giralda:{n:'Asedio a la Giralda',p:'cer',c:cc,rad:1050,e:1},
- correr:{n:'Noche de corredores',p:'lej',r:.7,k:0,t:.8,e:2,d:.8},rio:{n:'Sube el río',p:'rio',e:1},grito:{n:'El grito',p:'b',g:2.5,t:.95},plomo:{n:'Paso de plomo',p:'b',r:0,k:.5,t:.9,s:.85},
+ correr:{n:'Noche de corredores',p:'lej',r:.5,k:0,t:.65,e:2,d:.8},rio:{n:'Sube el río',p:'rio',e:1},grito:{n:'El grito',p:'b',g:2.5,t:.95},plomo:{n:'Paso de plomo',p:'b',r:0,k:.5,t:.9,s:.85},
  doble:{n:'Doble frente',p:'dob'},niebla:{n:'Niebla tóxica',p:'b',v:3},brotes:{n:'Brotes por todas partes',p:'mil',t:.85,e:3},alud:{n:'La avalancha',p:'uno',e:3,t:1.05,x:1.5},oro:{n:'Horda dorada',p:'dob',t:.9,au:1},
  golpes:{n:'Tres golpes',p:'b',e:2,d:1.25,t:1.1},plaza:{n:'Cerco a la Plaza de España',p:'cer',c:proj(37.3772,-5.9869),rad:1100},calma:{n:'Calma tensa',p:'b',t:.6,x:2},jefe:{n:'',p:'b',t:.8}};
 const RFIX=['','uno','dos','triana','carga','giralda','correr','rio','grito','plomo'],POOL=['correr','rio','grito','plomo','doble','niebla','brotes','alud','oro','golpes','plaza','carga','giralda'];
@@ -2451,7 +2451,7 @@ let rMixR=0,rMixT=0,rSpQ=[],rDuty=1,rAcc=0,rGold=0,goldK=0,rVel=1;
 const NEWK={4:['Hinchados','Revientan y se llevan a los de al lado','#ffb020'],6:['Corredores','Los celestes van al doble de velocidad','#4fe6ff'],8:['Gritones','Los rosas aceleran a los que tienen cerca','#ff3a9a'],9:['Tanques','Los morados aguantan mucho más','#b04dff'],11:['Tóxicos','Los amarillos dejan tus defensas a medio gas','#ffee33']};
 function startRound(){rnd++;{const nr=radFor(rnd);if(nr>RAD)expandTo(nr)}for(const k in uses)uses[k]*=0.65;rK0=kills;
  const id=typeOf(rnd),ty=RT[id];rPrev=id;rType=ty;const pico=rnd>9&&rnd%5===4?1.15:1; // la ronda antes del jefe aprieta; la de después da respiro
- rTarget=Math.round(Tn(rnd)*(rnd<=5?Math.min(1,ty.t||1):(ty.t||1)*pico*(1+paceB)));RMAX=Math.max(5000,Math.round(3000+rTarget*.12));
+ rTarget=Math.round(Tn(rnd)*(rnd<=5?Math.min(1,ty.t||1):(ty.t||1)*pico*(1+paceB)));RMAX=Math.max(5000,Math.round(3000+rTarget*.08));
  rSpawned=0;rClock=0;rFight=0;rDur=Math.round(Math.min(30,12+Math.round(rnd*.7))*(ty.d||1));spawnPts=pickSpawns(rnd,ty);rVel=ty.s||1;
  spawnArea=spawnPts.map(q=>{const A=[];eachCell(sx[q]-70,sx[q]+70,sz[q]-70,sz[q]+70,c=>{if(!blk[c]&&Math.hypot(sx[c]-sx[q],sz[c]-sz[q])<70)A.push(c)});return A.length?A:[q]});rState='spawn';
  const bR=rnd>=6?Math.min(.3,.04*(rnd-5)):0,bT=rnd>=9?Math.min(.25,.03*(rnd-8)):0;rMixR=ty.r!=null?ty.r:bR;rMixT=ty.k!=null?ty.k:bT;if(rnd<6)rMixR=0;if(rnd<9)rMixT=0;
@@ -2490,7 +2490,7 @@ function civStep(dt){const L=DIF.let(rnd,boss?rFight*.4:rFight),n=civs.length,DT
  for(let k=stepN%5;k<n;k+=5){const c=civs[k];if(!c.alive)continue;const b=(((c.z/CGS)|0)+1)*CGW+((c.x/CGS)|0)+1;let s=0,vx0=0,vz0=0;
   for(let a=-1;a<=1;a++)for(let e=-1;e<=1;e++){const m=cgM[b+a*CGW+e];if(m>0){s+=m;vx0-=m*e;vz0-=m*a}}
   const d=den[c.q];
-  if(!c.imm&&(d>.15||s>1.5)&&Math.random()<1-Math.exp(-DT*(d*.1*L+Math.min(6,cgM[b])*.012*(L-1)))){c.alive=false;if(!blk[c.q]&&rnd>=4){den[c.q]+=.35;up++}continue}
+  if(!c.imm&&(d>.15||s>1.5)&&Math.random()<1-Math.exp(-DT*(d*.1*L+Math.min(6,cgM[b])*.012*(L-1)))){c.alive=false;if(!blk[c.q]&&rnd>=4){den[c.q]+=.3;up++}continue}
   c.fear+=((s>.3?1:0)-c.fear)*.4;if(c.mv||s<=.3){c.f=-1;continue}
   if(!(c.f>=0)){let bq=-1,bv=.2;const o=c.q*8;for(let j=0;j<8;j++){const q=nb[o+j];if(q<0)break;if(blk[q]||den[q]>.3)continue;const v=((sx[q]-sx[c.q])*vx0+(sz[q]-sz[c.q])*vz0)/(CS*s)+Math.random()*.15;if(v>bv){bv=v;bq=q}}c.f=bq}
   if(c.f>=0){const dx=sx[c.f]-c.x,dz=sz[c.f]-c.z,D=Math.hypot(dx,dz);if(D<=st+2){c.q=c.f;c.f=-1}if(D>.1){const g=Math.min(1,st/D);c.x+=dx*g;c.z+=dz*g}}}}
@@ -2507,7 +2507,7 @@ function step(dt){t+=dt;stepN++;res=Math.min(RMAX,res+8*dt*(1+0.08*(rnd-1)));{co
   if(left<.3&&rFight>5)rush=1.5+Math.min(1,rFight*.02);
   if(left<.3&&zFree>=1){hintT-=dt;if(hintT<=0){hintT=3;const top=cgL.slice().sort((a,b)=>cgM[b]-cgM[a]),us=[];for(const b of top){if(us.length>=5)break;const x=(b%CGW-.5)*CGS,z=(((b/CGW)|0)-.5)*CGS;if(us.some(o=>Math.hypot(o[0]-x,o[1]-z)<260))continue;us.push([x,z]);ring(x,z,80,0x5dff2a,1.6)}}}
   if((zFree<Math.max(8,rTarget*thr)||forceEnd)&&!boss)endRound();
-  if(rnd>=6&&!boss){if(rFight>75)grow=-.03*dt;else if(rFight>20&&zTot<rTarget*1.4)grow=Math.min(.014,.0006*(rFight-20))*dt}}
+  if(rnd>=6&&!boss){if(rFight>75)grow=-Math.min(.16,.03+.0016*(rFight-75))*dt;else{const h=lim((rnd-7)/3,0,1),t0=32-14*h;if(rFight>t0&&zTot<rTarget*1.4)grow=Math.min(.012+.006*h,(.0004+.0004*h)*(rFight-t0))*dt}}}
  else if(rState==='break'){rBrk-=dt;if(rBrk<=0)startRound()}
  if(gOn)goalRun(Math.max(4000,ACTN/8|0));else{goalT-=dt;if(goalT<=0){goalSeed();goalT=.5}}
  const f=Math.min(.55,DIF.vel(rnd)*rVel*rush*dt);fNow=f;
