@@ -223,6 +223,7 @@ svg{display:block}
 .bq{position:fixed;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;min-height:44px;padding:3px 6px;color:var(--zom);background:rgba(10,12,18,.72);font-size:14px;font-weight:700;line-height:1}
 .bq i{display:block;width:18px;height:18px}.bq svg{display:block;width:18px;height:18px;fill:currentColor}
 #stock.peligro .civ{color:#ff5a45}#stock.peligro .civ b{color:#ff5a45}
+.lab.rf{color:#7fe0ff;margin-top:-22px}
 </style></head><body class="pre">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <filter id="brasa" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035 .06" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
@@ -1005,7 +1006,7 @@ const tPts=ptMesh({position:new THREE.BufferAttribute(tPos,3),aS:new THREE.Buffe
  v:`attribute float aS;varying float vS;varying float vT;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uS*1.5*px(mv);vS=aS;vT=uT+position.x;}`,
  f:`varying float vS,vT;void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),h=max(0.,1.-r),d=abs(p.x)+abs(p.y);vec3 c=mix(vec3(.36,.32,1.),vec3(.35,1.,.15),vS*.7);
   float core=smoothstep(.36,.26,d),w=fract(vT*.45);vec3 o=c*h*h*.8+mix(c,vec3(.9,.9,1.),.75)*core+c*smoothstep(.07,.0,abs(d-.52))*.9+c*smoothstep(.06,.0,abs(r-w))*(1.-w)*.35;if(vS>.5&&vS<.9)o*=.6+.4*sin(vT*30.);gl_FragColor=vec4(o,core*.9);}`}),4);
-function drawCivs(){let n=0;for(const c of civs)if(c.alive&&n<MAXC){cPos[n*3]=c.x;cPos[n*3+1]=3;cPos[n*3+2]=c.z;cSd[n*2]=c.sd;cSd[n*2+1]=c.fear;n++}ptPush(cPts,n);return n}
+function drawCivs(){let n=0,sh=0;for(const c of civs)if(c.alive&&n<MAXC){if(c.sh){sh++;continue}cPos[n*3]=c.x;cPos[n*3+1]=3;cPos[n*3+2]=c.z;cSd[n*2]=c.sd;cSd[n*2+1]=c.fear;n++}ptPush(cPts,n);return n+sh}
 function drawTroops(){let n=0;for(const t of troops){if(t.veh||!t.active||n>=300)continue;tPos[n*3]=t.x;tPos[n*3+1]=5;tPos[n*3+2]=t.z;tSt[n]=t.stun>0?.7:t.tox?1:0;n++}ptPush(tPts,n)}
 
 // etiquetas de lugares
@@ -1175,9 +1176,21 @@ function evacPlan(pts){const b=polyBox(pts),cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;le
  if(cells>ACTN*.1){toast('Zona demasiado grande: evacúa por partes',1);return null}
  const list=civs.filter(c=>c.alive&&!c.mv&&polyIn(pts,c.x,c.z));if(!list.length){toast('No hay civiles en esa zona',1);return null}
  return{list,R,cx,cz}}
+// refugios: los evacuados pasan allí dos rondas enteras a salvo y luego vuelven a casa. El aforo (10 % de la ciudad) queda por
+// debajo del 15 % con el que se pierde: esconder gente nunca basta para no perder
+const REFU=[['Santa Justa',37.3925,-5.9754],['Nervión',37.3840,-5.9705],['Plaza de España',37.3772,-5.9869],['La Cartuja',37.4050,-6.0030]].map(a=>{const p=proj(a[1],a[2]),e=document.createElement('div');e.className='lab q rf';document.body.appendChild(e);const l={e,x:-1e6,z:-1e6};labs.push(l);return{n:a[0],x:p[0],z:p[1],l,k:-1}});
+const refCap=()=>Math.floor(civs.length*.10),refN=()=>{let n=0;for(const c of civs)if(c.alive&&c.rf)n++;return n};
+function refTag(){for(const r of REFU){let n=0,u=0;for(const c of civs)if(c.alive&&c.sh&&c.rf===r){n++;u=Math.max(u,c.rs)}const k=n*1000+u;if(k!==r.k){r.k=k;r.l.x=n?r.x:-1e6;r.l.z=n?r.z:-1e6;r.l.e.textContent='Refugio: '+nf(n)+' a salvo'}}}
+function refIn(c){c.sh=true;c.x=c.rf.x;c.z=c.rf.z;const g=c.rg;g.in++;res=Math.min(RMAX,res+.3);if(g.in===1||g.in>=g.n)refTag();
+ if(g.in>=g.n){chip('Refugio de '+g.r.n,nf(g.n)+' a salvo dos rondas · +'+Math.round(g.n*.3)+' recursos','#7fe0ff');ring(g.r.x,g.r.z,120,0x7fe0ff,1.6)}}
+function refOut(){let n=0;for(const c of civs)if(c.alive&&c.sh&&rnd>=c.rs){c.sh=false;c.rf=null;c.rg=null;c.tx=c.hx;c.tz=c.hz;evacing.push(c);n++}if(n){refTag();later2(()=>chip('Vuelven a casa',nf(n)+' civiles salen del refugio','#7fe0ff'),1200)}}
+BUS.on('roundStart',refOut);
 function applyEvac(pl){const {list,R,cx,cz}=pl;
+ const hueco=Math.max(0,refCap()-refN()),van=list.splice(0,hueco);let rf=null;
+ if(van.length){let bd=1e18;for(const r of REFU){const d=Math.hypot(r.x-cx,r.z-cz);if(Math.hypot(r.x-CMC[0],r.z-CMC[1])<RAD&&!qc[nearest(r.x,r.z)]&&d<bd){bd=d;rf=r}}if(!rf)rf=REFU[2];
+  const g={n:van.length,in:0,r:rf};for(const c of van){c.hx=c.x;c.hz=c.z;c.tx=rf.x+(Math.random()-.5)*50;c.tz=rf.z+(Math.random()-.5)*50;c.imm=c.mv=true;c.rf=rf;c.rg=g;c.rs=rnd+3;evacing.push(c)}}
  for(const c of list){let dx=c.x-cx,dz=c.z-cz,d=Math.hypot(dx,dz);if(d<1){const a=Math.random()*6.283;dx=Math.cos(a);dz=Math.sin(a);d=1}const k=(R+90+Math.random()*60)/d;c.tx=lim(cx+dx*k,0,W);c.tz=lim(cz+dz*k,0,H);{const ex=c.tx-CMC[0],ez=c.tz-CMC[1],g=Math.hypot(ex,ez),m=RAD-60;if(g>m){c.tx=CMC[0]+ex*m/g;c.tz=CMC[1]+ez*m/g}}c.imm=true;c.mv=true;evacing.push(c)}
- sDeploy();ring(cx,cz,R,0x55ffb0,1.5);toast(list.length.toLocaleString('es-ES')+' civiles evacuados');return true}
+ sDeploy();ring(cx,cz,R,0x55ffb0,1.5);toast(van.length?nf(van.length)+' civiles van al refugio de '+rf.n+(list.length?'. Está lleno: '+nf(list.length)+' solo se apartan':''):'Refugio lleno: '+nf(list.length)+' civiles solo se apartan');return true}
 function finishPoly(P){if(!sel||sel.t!=='poly')return;const w=eff(sel),pts=P.pts;
  if(pts.length<8){toast('Dibuja con el dedo una zona y ciérrala volviendo al punto de inicio',1);return}
  if(Math.hypot(P.ex-P.sx,P.ey-P.sy)>60){toast('Cierra la línea volviendo al punto de inicio',1);return}
@@ -1372,7 +1385,7 @@ const WP=[
 {id:'lo',k:'est',n:'Láser orbital',l:12,c:1700,cd:75,t:'orb',r:460,a:1,d:'Barre la zona desde el espacio. Distingue zombis de civiles.'},
 {id:'ne',k:'est',n:'Nuclear estratégica',l:14,c:3200,cd:120,t:'airblast',r:1600,a:1,kill:.7,burn:25,nuke:2,d:'Media ciudad. Piénsatelo dos veces.'},
 {id:'al',k:'con',n:'Altavoz',l:3,c:50,cd:12,t:'lure',r:230,dur:7,d:'Pone música siete segundos y los atrae a ese punto.'},
-{id:'ev',k:'con',n:'Evacuar zona',l:4,c:60,cd:15,t:'poly',m:'e',d:'Rodea una zona con el dedo: los civiles salen y las bombas no los tocan mientras andan. Cuesta más cuanta más gente haya.'},
+{id:'ev',k:'con',n:'Evacuar zona',l:4,c:60,cd:15,t:'poly',m:'e',d:'Rodea una zona con el dedo: los civiles van a un refugio y nada los toca durante dos rondas. Cuesta más cuanta más gente haya, y al llegar recuperas parte.'},
 {id:'cu',k:'con',n:'Cuarentena',l:5,c:150,cd:20,t:'poly',m:'q',d:'Rodea una zona con el dedo y ciérrala donde empezaste: los zombis no salen de ahí.'},
 {id:'pg',k:'est',n:'Purga total',l:20,c:3000,cd:300,t:'purge',d:'Limpia el mapa entero. Cuesta 30 puntos de mejora o 3.000 recursos, y la siguiente ronda llega igual.'}];
 const ELITE={ra:15,vc:25,mb:40,tb:60,nt:80,lo:110,ne:160};let CMD=0,UNL={};try{CMD=+localStorage.getItem('szc_cmd')||0;UNL=JSON.parse(localStorage.getItem('szc_unl')||'{}')||{}}catch(e){}
@@ -2301,7 +2314,7 @@ const cc=proj(37.3860,-5.9926),cq=nearest(cc[0],cc[1]),cm=proj(37.388,-5.99);
 // campo de flujo: BFS desde civiles y tropas. Se calcula a trozos en un segundo búfer y se cambia al terminar (sin tirones)
 let par=new Int32Array(S).fill(-1),gd=new Int32Array(S).fill(-1),parB=new Int32Array(S),gdB=new Int32Array(S),gH=0,gL=0,gOn=false;const queue=new Int32Array(S);
 function goalSeed(){gdB.fill(-1);gH=gL=0;let any=false;const add=q=>{if(gdB[q]<0&&!blk[q]){gdB[q]=0;parB[q]=-1;queue[gL++]=q}};
- for(const u of troops)if(u.active){add(u.q);any=true}for(const c of civs)if(c.alive){add(c.q);any=true}if(!any)add(cq);gOn=true}
+ for(const u of troops)if(u.active){add(u.q);any=true}for(const c of civs)if(c.alive&&!c.mv){add(c.q);any=true}if(!any)add(cq);gOn=true}
 function goalRun(max){let h=gH,l=gL;const end=Math.min(S,h+max),G=gdB,P=parB;
  while(h<l&&h<end){const i=queue[h++],o=i*8,d=G[i]+1;for(let j=0;j<8;j++){const q=nb[o+j];if(q<0)break;if(G[q]<0&&!blk[q]){G[q]=d;P[q]=i;queue[l++]=q}}}
  gH=h;gL=l;if(h>=l){let a=par;par=parB;parB=a;a=gd;gd=gdB;gdB=a;gOn=false}}
@@ -2435,7 +2448,7 @@ function step(dt){t+=dt;stepN++;res=Math.min(RMAX,res+8*dt*(1+0.08*(rnd-1)));{co
  for(const u of troops)if(u.active&&!(u.stun>0))drain(u.x,u.z,u.r,u.dps*1.4*dt*(1+0.03*(rnd-1))*(u.tox?.5:1));
  for(let i=sweeps.length-1;i>=0;i--){const s=sweeps[i];drain(s.x,s.z,s.r,s.dps*1.4*dt);s.left-=dt;if(s.left<=0)sweeps.splice(i,1)}
  bossStep(dt);
- for(let i=evacing.length-1;i>=0;i--){const c=evacing[i];if(!c.alive){evacing.splice(i,1);continue}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz),st=40*dt;if(d<=st){c.x=c.tx;c.z=c.tz;c.q=nearest(c.x,c.z);c.f=-1;c.imm=false;c.mv=false;evacing.splice(i,1)}else{c.x+=dx/d*st;c.z+=dz/d*st}}
+ for(let i=evacing.length-1;i>=0;i--){const c=evacing[i];if(!c.alive){if(c.rg)c.rg.n--;evacing.splice(i,1);continue}const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz),st=(c.rf||c.hx!=null?95:40)*dt;if(d<=st&&c.rf){evacing.splice(i,1);refIn(c)}else if(d<=st){c.hx=null;c.x=c.tx;c.z=c.tz;c.q=nearest(c.x,c.z);c.f=-1;c.imm=false;c.mv=false;evacing.splice(i,1)}else{c.x+=dx/d*st;c.z+=dz/d*st}}
  if(evacing.length)drawCivs();
  civStep(dt)}
 
