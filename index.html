@@ -2719,6 +2719,9 @@ function setQ(pr,q){const ch=pr!==prCur;prCur=pr;Q=q;if(ch){renderer.setPixelRat
 function qualityTick(raw){if(!(raw>0)||raw>.5){QA.n=QA.t=0;return}QA.n++;QA.t+=raw;if(QA.t<1)return;const f=QA.n/QA.t;QA.n=QA.t=0;QA.fps=f;
  if(QA.wait>0){QA.wait--;return}if(QA.off)return;
  QA.low=f<40?QA.low+1:0;QA.high=f>55?QA.high+1:0;
+ // muy por debajo (otra aplicación ocupa la gráfica o equipo justo): directo a lo más ligero, y vuelve a subir si se libera
+ if(f<18&&QA.low>=2&&!QFIX&&Q>0){QA.f0=f;QA.cuts=1;QA.ups=2;QA.phase='q';setQ(1,0);return}
+ if(f<24&&Q===0&&prCur<=1){QA.low=0;return}
  if(QA.low>=3){
   // dos recortes sin mejorar: el límite no es la gráfica (modo de ahorro del móvil, procesador). Se devuelve la nitidez
   if(QA.cuts>=2&&f<QA.f0*1.08){if(QA.phase==='pr'&&!QFIX&&Q>0){QA.phase='q';QA.cuts=0;QA.f0=f;setQ(PR0,Q-1);QA.cuts=1}else{QA.off=true;setQ(PR0,QFIX?Q:QA.q0)}return}
