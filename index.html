@@ -222,6 +222,7 @@ svg{display:block}
 /* flechas hacia las hordas que no se ven */
 .bq{position:fixed;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;min-height:44px;padding:3px 6px;color:var(--zom);background:rgba(10,12,18,.72);font-size:14px;font-weight:700;line-height:1}
 .bq i{display:block;width:18px;height:18px}.bq svg{display:block;width:18px;height:18px;fill:currentColor}
+#stock.peligro .civ{color:#ff5a45}#stock.peligro .civ b{color:#ff5a45}
 </style></head><body class="pre">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <filter id="brasa" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035 .06" numOctaves="3" seed="8" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 5.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
@@ -1345,10 +1346,10 @@ const WP=[
 {id:'es',k:'inf',n:'Escuadra',l:1,c:25,cd:1,t:'turret',r:75,dps:.6,max:10,d:'Cuatro soldados y unos sacos terreros. Aguantan lo que pueden.'},
 {id:'dm',k:'inf',n:'Carga trampa',l:2,c:30,cd:1.5,t:'mine',r:75,a:1,cap:80,max:8,d:'Espera escondida y estalla cuando pasan por encima. No toca a los civiles.'},
 {id:'pa',k:'inf',n:'Paracaidistas',l:2,c:60,cd:10,t:'drop',r:100,dps:1.1,max:6,d:'Un avión los suelta donde marques.'},
-{id:'mo',k:'art',n:'Mortero',l:1,c:35,cd:3,t:'blast',r:100,a:.9,cap:75,kill:1,d:'Un proyectil, un boquete. Aparta antes a los civiles.'},
-{id:'ar',k:'art',n:'Artillería pesada',l:3,c:85,cd:7,t:'barrage',r:85,nr:4,br:95,a:.85,cap:62,kill:1,gap:.28,d:'Salva de cuatro obuses. Llega tarde, pero llega.'},
-{id:'lc',k:'art',n:'Lanzacohetes',l:6,c:95,cd:9,t:'barrage',r:150,nr:9,br:58,a:.8,cap:50,kill:1,gap:.13,d:'Nueve cohetes en abanico, uno detrás de otro.'},
-{id:'mm',k:'art',n:'Cohetes múltiples',l:9,c:190,cd:14,t:'barrage',r:270,nr:20,br:66,a:.8,cap:55,kill:1,gap:.09,d:'Veinte cohetes sobre todo un barrio.'},
+{id:'mo',k:'art',n:'Mortero',l:1,c:35,cd:3,t:'blast',r:100,a:.9,cap:75,kill:.35,d:'Un proyectil, un boquete. Puede herir a los civiles que pille cerca.'},
+{id:'ar',k:'art',n:'Artillería pesada',l:3,c:85,cd:7,t:'barrage',r:85,nr:4,br:95,a:.85,cap:62,kill:.35,gap:.28,d:'Salva de cuatro obuses. Llega tarde, pero llega.'},
+{id:'lc',k:'art',n:'Lanzacohetes',l:6,c:95,cd:9,t:'barrage',r:150,nr:9,br:58,a:.8,cap:50,kill:.35,gap:.13,d:'Nueve cohetes en abanico, uno detrás de otro.'},
+{id:'mm',k:'art',n:'Cohetes múltiples',l:9,c:190,cd:14,t:'barrage',r:270,nr:20,br:66,a:.8,cap:55,kill:.35,gap:.09,d:'Veinte cohetes sobre todo un barrio.'},
 {id:'tu',k:'def',n:'Torreta',l:1,c:40,cd:.5,t:'turret',r:110,dps:.95,max:10,d:'Dispara sola y no pide vacaciones.'},
 {id:'ca',k:'def',n:'Cañón de agua',l:2,c:35,cd:.5,t:'turret',r:85,dps:.35,max:8,d:'Hace poco daño, pero los empuja calle abajo.'},
 {id:'mg',k:'def',n:'Ametralladora pesada',l:3,c:60,cd:.5,t:'turret',r:130,dps:1.6,max:8,d:'Más plomo que la torreta y menos aguante.'},
@@ -1359,17 +1360,17 @@ const WP=[
 {id:'ap',k:'veh',n:'Blindado APC',l:3,c:75,cd:1,t:'turret',r:95,dps:1.15,max:5,d:'Patrulla y va solo a por el grupo más cercano.'},
 {id:'ta',k:'veh',n:'Tanque',l:6,c:130,cd:2,t:'turret',r:165,dps:.8,max:4,sh:{r:44,a:.95,cap:75,ev:2.6},d:'Llega por la calle, se planta y no hay quien lo mueva.'},
 {id:'he',k:'air',n:'Helicóptero',l:1,c:80,cd:10,t:'sweep',r:120,dur:8,dps:.75,d:'Da vueltas sobre la zona sin dejar de disparar.'},
-{id:'bo',k:'air',n:'Bombardero',l:4,c:130,cd:15,t:'strip',len:300,w:240,a:.95,kill:1,d:'Suelta bombas en cadena a lo largo de la pasada.'},
+{id:'bo',k:'air',n:'Bombardero',l:4,c:130,cd:15,t:'strip',len:300,w:240,a:.95,kill:.35,d:'Suelta bombas en cadena a lo largo de la pasada.'},
 {id:'dr',k:'air',n:'Dron',l:5,c:90,cd:8,t:'sweep',r:80,dur:22,dps:.6,d:'Poca pegada, mucha paciencia: persigue a la horda.'},
-{id:'na',k:'air',n:'Napalm',l:7,c:180,cd:20,t:'strip',len:420,w:300,a:.85,kill:1,burn:9,d:'La franja sigue ardiendo cuando el avión ya se ha ido.'},
-{id:'ra',k:'air',n:'Bomba de racimo',l:7,c:300,cd:22,t:'airblast',r:230,a:.95,kill:1,d:'Se abre en el aire y reparte dieciocho.'},
-{id:'av',k:'air',n:'Avión de ataque',l:10,c:210,cd:22,t:'strip',len:560,w:260,a:.95,kill:1,d:'Pasada rasante de cohetes: media avenida de golpe.'},
-{id:'vc',k:'est',n:'Bomba de vacío',l:8,c:600,cd:30,t:'airblast',r:320,a:1,kill:1,d:'Primero los atrae. Luego deja de haber aire.'},
-{id:'mb',k:'est',n:'Bomba masiva',l:9,c:850,cd:40,t:'airblast',r:450,a:1,kill:1,d:'Diez toneladas en un solo sitio.'},
-{id:'tb',k:'est',n:'Termobárica',l:10,c:1400,cd:70,t:'airblast',r:850,a:1,kill:1,burn:10,nuke:1,d:'Una nube que se enciende entera. Después, el barrio arde.'},
-{id:'nt',k:'est',n:'Nuclear táctica',l:11,c:1900,cd:60,t:'airblast',r:1000,a:1,kill:1,burn:20,nuke:1,d:'Borra varios barrios y deja la zona contaminada.'},
+{id:'na',k:'air',n:'Napalm',l:7,c:180,cd:20,t:'strip',len:420,w:300,a:.85,kill:.35,burn:9,d:'La franja sigue ardiendo cuando el avión ya se ha ido.'},
+{id:'ra',k:'air',n:'Bomba de racimo',l:7,c:300,cd:22,t:'airblast',r:230,a:.95,kill:.35,d:'Se abre en el aire y reparte dieciocho.'},
+{id:'av',k:'air',n:'Avión de ataque',l:10,c:210,cd:22,t:'strip',len:560,w:260,a:.95,kill:.35,d:'Pasada rasante de cohetes: media avenida de golpe.'},
+{id:'vc',k:'est',n:'Bomba de vacío',l:8,c:600,cd:30,t:'airblast',r:320,a:1,kill:.7,d:'Primero los atrae. Luego deja de haber aire.'},
+{id:'mb',k:'est',n:'Bomba masiva',l:9,c:850,cd:40,t:'airblast',r:450,a:1,kill:.7,d:'Diez toneladas en un solo sitio.'},
+{id:'tb',k:'est',n:'Termobárica',l:10,c:1400,cd:70,t:'airblast',r:850,a:1,kill:.7,burn:10,nuke:1,d:'Una nube que se enciende entera. Después, el barrio arde.'},
+{id:'nt',k:'est',n:'Nuclear táctica',l:11,c:1900,cd:60,t:'airblast',r:1000,a:1,kill:.7,burn:20,nuke:1,d:'Borra varios barrios y deja la zona contaminada.'},
 {id:'lo',k:'est',n:'Láser orbital',l:12,c:1700,cd:75,t:'orb',r:460,a:1,d:'Barre la zona desde el espacio. Distingue zombis de civiles.'},
-{id:'ne',k:'est',n:'Nuclear estratégica',l:14,c:3200,cd:120,t:'airblast',r:1600,a:1,kill:1,burn:25,nuke:2,d:'Media ciudad. Piénsatelo dos veces.'},
+{id:'ne',k:'est',n:'Nuclear estratégica',l:14,c:3200,cd:120,t:'airblast',r:1600,a:1,kill:.7,burn:25,nuke:2,d:'Media ciudad. Piénsatelo dos veces.'},
 {id:'al',k:'con',n:'Altavoz',l:3,c:50,cd:12,t:'lure',r:230,dur:7,d:'Pone música siete segundos y los atrae a ese punto.'},
 {id:'ev',k:'con',n:'Evacuar zona',l:4,c:60,cd:15,t:'poly',m:'e',d:'Rodea una zona con el dedo: los civiles salen y las bombas no los tocan mientras andan. Cuesta más cuanta más gente haya.'},
 {id:'cu',k:'con',n:'Cuarentena',l:5,c:150,cd:20,t:'poly',m:'q',d:'Rodea una zona con el dedo y ciérrala donde empezaste: los zombis no salen de ahí.'},
@@ -1457,11 +1458,13 @@ function blast(x,z,r,amt,kill,flat,cap){const k0=kills;if(!flat)amt=Math.min(1.5
  lastBX=x;lastBZ=z;if(r>=100)shake(r/550);if(r>=450){flT=clk;slowUntil=clk+.7}const rf=flat?1:resF(),fq=d=>flat?Math.min(1,amt):Math.min(1,amt*(1-.3*d/r)/rf);let sc=1;
  if(cap){let p=0;eachCell(x-r,x+r,z-r,z+r,q=>{if(den[q]>0){const d=Math.hypot(sx[q]-x,sz[q]-z);if(d<r)p+=den[q]*fq(d)}});p*=ZPC;const c=cap*capG();if(p>c)sc=c/p}
  eachCell(x-r,x+r,z-r,z+r,q=>{if(den[q]>0){const d=Math.hypot(sx[q]-x,sz[q]-z);if(d<r)frac(q,fq(d)*sc)}});hitDone(x,z,r,k0);
- if(kill)for(const c of civs)if(c.alive&&!c.imm&&Math.hypot(c.x-x,c.z-z)<r)c.alive=false}
+ if(kill){let n=0;for(const c of civs)if(c.alive&&!c.imm){const d=Math.hypot(c.x-x,c.z-z);if(d<r&&Math.random()<kill*(1-.6*d/r)){c.alive=false;n++}}civHit(n,x,z)}}
+// kill es la probabilidad de herir a un civil en el centro del impacto; hacia el borde baja: casi todos se ponen a cubierto
+let cvN=0,cvT=-9;function civHit(n,x,z){if(!n)return;if(clk-cvT>2.5)cvN=0;cvT=clk;const p=cvN;cvN+=n;if(p<12&&cvN>=12)chip('Fuego amigo','Tus bombas están alcanzando a civiles','#ff5a45')}
 function hitDone(x,z,r,k0){const n=(kills-k0)*ZPC;if(n<=0)return;popK(x,z,n);if(n>=2)FX.gore(x,z,Math.min(40,Math.round(n)));BUS.emit('kills',{n,x,z,r})}
 function rect(x,z,len,w,amt,kill,ang,flat){const k0=kills;if(!flat)amt=Math.min(1.5,amt*1.3);if(boss){const dx=boss.x-x,dz=boss.z-z,ca0=Math.cos(ang||0),sa0=Math.sin(ang||0),u=dx*ca0+dz*sa0,v=-dx*sa0+dz*ca0;if(Math.abs(u)<len/2+15&&Math.abs(v)<w/2+15)bossHit(boss.max*.06*Math.min(1,amt))}lastBX=x;lastBZ=z;shake(.18);ang=ang||0;const ca=Math.cos(ang),sa=Math.sin(ang),R=Math.hypot(len,w)/2,rf=flat?1:resF(),inR=(px,pz)=>{const dx=px-x,dz=pz-z,u=dx*ca+dz*sa,v=-dx*sa+dz*ca;return Math.abs(u)<=len/2&&Math.abs(v)<w/2};
  eachCell(x-R,x+R,z-R,z+R,q=>{if(den[q]>0&&inR(sx[q],sz[q]))frac(q,amt/rf)});hitDone(x,z,R,k0);
- if(kill)for(const c of civs)if(c.alive&&!c.imm&&inR(c.x,c.z))c.alive=false}
+ if(kill){let n=0;for(const c of civs)if(c.alive&&!c.imm&&inR(c.x,c.z)&&Math.random()<kill*.7){c.alive=false;n++}civHit(n,x,z)}}
 
 // cola de impactos: corre con el tiempo de juego dentro de updVeh, así el daño cae a la vez que el proyectil (y también en SZ.sim)
 const strikes=[];function after(sec,fn){strikes.push({t:sec,fn})}
@@ -2476,12 +2479,13 @@ function hordeHook(rd){const rt=rd.getRenderTarget();HU.uH.value=rt?rt.height:rd
 zomb.onBeforeRender=rd=>hordeHook(rd);
 
 let lastHud=0;const nf=n=>Math.round(n).toLocaleString('es-ES'),nk=n=>n<10000?nf(n):n<1e6?(n/1000).toFixed(n<1e5?1:0).replace('.',',').replace(',0','')+' mil':(n/1e6).toFixed(1).replace('.',',')+' M';
-const HC={};function setT(id,v){if(HC[id]!==v){HC[id]=v;$(id).textContent=v}}
+const HC={av:0,};function setT(id,v){if(HC[id]!==v){HC[id]=v;$(id).textContent=v}}
 function hud(){const al=drawCivs(),n=civs.length||1,fr=Math.min(1,(1-al/n)/0.85);
  setT('vi',Math.round(fr*100)+'% de civiles perdidos');setT('vc',nf(al));const on=Math.ceil(fr*SEGN-1e-6);if(HC.sg!==on){HC.sg=on;const sg=$('segs').children;for(let k=0;k<sg.length;k++)sg[k].className=k>=sg.length-on?'on':''}
  setT('rn','Ronda '+Math.max(1,rnd));setT('rz',!started?'':rState==='break'?'Calle despejada':zFree>=1?nk(zFree)+' zombis':'');
  setT('vr',nf(Math.floor(res)));{const rv=Math.floor(res);if(rv-lastRes>=25){const e=$('vr');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}lastRes=rv}
  const pr=rState==='break'?100:lim(rTarget?(kills-rK0)*ZPC/rTarget*100:0,0,100)|0;if(HC.bx!==pr){HC.bx=pr;$('bx').style.width=pr+'%'}
+ {const lf=al/n,g=lf<.25?2:lf<.4?1:0;if(started&&!over&&g>HC.av){chip(g>1?'Sevilla está a punto de caer':'Quedan pocos civiles','Pierdes si bajan de '+nf(Math.ceil(n*.15)),'#ff5a45')}HC.av=g;$('stock').classList.toggle('peligro',g>1&&started&&!over)}
  if(al<n*0.15&&!over)gameOver(al)}
 function gameOver(al){over=true;sOver();const m=Math.floor(t/60),s=Math.floor(t%60),K=Math.round(kills*ZPC);$('e1').textContent=rnd;$('e2').textContent=nk(K);$('e3').textContent=m+':'+(s<10?'0':'')+s;$('e4').textContent=nf(al);
  let b=0;try{b=+localStorage.getItem('szc_best')||0;if(rnd>b)localStorage.setItem('szc_best',rnd)}catch(e){}const cp=award();$('best2').textContent=(rnd>b?(b?'Récord nuevo: antes te quedaste en la '+b+'. ':'Tu primera marca. '):'Tu récord sigue en la ronda '+b+'. ')+'Ganas '+cp+' puntos de mando.';
