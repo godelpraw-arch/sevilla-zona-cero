@@ -1872,11 +1872,12 @@ function pkTick(dg,dt){for(let i=pkF.length-1;i>=0;i--){const f=pkF[i];f.t-=dg;i
 // sonido sintetizado. Los golpes gordos se calculan una vez a mano (muestras en memoria) y luego cada uno cuesta 1 fuente + 1 filtro.
 // voz -> MG (volumen/silencio) -> compresor -> recorte suave (techo .8) -> salida. La música va aparte, con su propio volumen y un agache breve (DK).
 let AC=null,MG=null,RV=null,NB=null,AMB=null,DK=null,muted=false,sndOff=false,atk=0;
+const SFXV=.28; // volumen general de los efectos (la música no pasa por aquí)
 const SB={},SVO=[],SGT={},SMAXV=26,sSR=32000,TAU=Math.PI*2;
 function sndGraph(){MG=AC.createGain();MG.gain.value=muted?0:1;
  const c=AC.createDynamicsCompressor();c.threshold.value=-17;c.knee.value=10;c.ratio.value=5;c.attack.value=.004;c.release.value=.17;
  const pre=AC.createGain();pre.gain.value=1.05;const cl=AC.createWaveShaper(),k=new Float32Array(2049);for(let i=0;i<2049;i++){const x=(i/1024-1)*2;k[i]=.8*Math.tanh(x*1.1)}cl.curve=k;
- const sp=AC.createGain();sp.gain.value=.5;MG.connect(c);c.connect(pre);pre.connect(sp);sp.connect(cl);cl.connect(AC.destination);
+ const sp=AC.createGain();sp.gain.value=.5;MG.connect(c);c.connect(pre);pre.connect(sp);sp.connect(cl);const vol=AC.createGain();vol.gain.value=SFXV;cl.connect(vol);vol.connect(AC.destination);
  const len=Math.floor(AC.sampleRate*1.9),ib=AC.createBuffer(2,len,AC.sampleRate);for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);let l=0;for(let i=0;i<len;i++){const u=i/len;l+=(Math.random()*2-1-l)*(.75-.6*u);d[i]=l*Math.pow(1-u,2.6)}}
  RV=AC.createConvolver();RV.buffer=ib;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=140;const rg=AC.createGain();rg.gain.value=.5;RV.connect(hp);hp.connect(rg);rg.connect(MG);
  DK=AC.createGain();DK.connect(AC.destination)}
